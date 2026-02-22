@@ -1,0 +1,127 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Converter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Public+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <main class="page">
+        <section class="card">
+            <header class="head">
+                <p class="eyebrow">Temperature Tool</p>
+                <h1>Temperature Converter</h1>
+                <p class="sub">Enter a value, choose units, and press convert.</p>
+            </header>
+
+            <form class="converter" id="converter-form" action="#" method="get">
+                <div class="field">
+                    <label for="temperature">Temperature Value</label>
+                    <input
+                        id="temperature"
+                        name="temperature"
+                        type="number"
+                        inputmode="decimal"
+                        step="any"
+                        required
+                        placeholder="e.g. 37"
+                        aria-describedby="input-help"
+                    >
+                    <small id="input-help">Only numeric values are allowed.</small>
+                </div>
+
+                <div class="unit-grid">
+                    <div class="field">
+                        <label for="from-unit">Input Unit</label>
+                        <select id="from-unit" name="from_unit" required>
+                            <option value="celsius">Celsius (C)</option>
+                            <option value="fahrenheit">Fahrenheit (F)</option>
+                            <option value="kelvin">Kelvin (K)</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="to-unit">Convert To</label>
+                        <select id="to-unit" name="to_unit" required>
+                            <option value="fahrenheit">Fahrenheit (F)</option>
+                            <option value="celsius">Celsius (C)</option>
+                            <option value="kelvin">Kelvin (K)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn">Convert</button>
+            </form>
+
+            <section class="result" aria-live="polite" id="result-box">
+                <p class="result-label">Converted Temperature</p>
+                <p class="result-value" id="result-value">--</p>
+                <p class="result-unit" id="result-unit">Unit will appear here</p>
+            </section>
+
+            <section class="note">
+                <h2>Note</h2>
+                <p>Supports Celsius, Fahrenheit, and Kelvin conversions.</p>
+            </section>
+        </section>
+    </main>
+
+    <script>
+        const form = document.getElementById("converter-form");
+        const tempInput = document.getElementById("temperature");
+        const fromUnit = document.getElementById("from-unit");
+        const toUnit = document.getElementById("to-unit");
+        const resultValue = document.getElementById("result-value");
+        const resultUnit = document.getElementById("result-unit");
+
+        function toCelsius(value, unit) {
+            if (unit === "celsius") return value;
+            if (unit === "fahrenheit") return (value - 32) * 5 / 9;
+            return value - 273.15;
+        }
+
+        function fromCelsius(value, unit) {
+            if (unit === "celsius") return value;
+            if (unit === "fahrenheit") return (value * 9 / 5) + 32;
+            return value + 273.15;
+        }
+
+        function unitLabel(unit) {
+            if (unit === "celsius") return "deg C";
+            if (unit === "fahrenheit") return "deg F";
+            return "K";
+        }
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            if (tempInput.value.trim() === "" || Number.isNaN(Number(tempInput.value))) {
+                resultValue.textContent = "--";
+                resultUnit.textContent = "Please enter a valid number.";
+                return;
+            }
+
+            const inputValue = Number(tempInput.value);
+            const inputUnit = fromUnit.value;
+            const outputUnit = toUnit.value;
+
+            if (inputUnit === "kelvin" && inputValue < 0) {
+                resultValue.textContent = "--";
+                resultUnit.textContent = "Kelvin cannot be less than 0.";
+                return;
+            }
+
+            const celsiusValue = toCelsius(inputValue, inputUnit);
+            const converted = fromCelsius(celsiusValue, outputUnit);
+            const rounded = Number(converted.toFixed(2));
+
+            resultValue.textContent = rounded;
+            resultUnit.textContent = unitLabel(outputUnit);
+        });
+    </script>
+</body>
+</html>
